@@ -16,6 +16,16 @@
 
 > App 是发送端，不是主题包本身。`ZERO2` / `READY2` 需要先导入 App，再由 App 刷入仪表；不需要修改 APK。
 
+## 先弄清：THEME1 是原厂界面风格，不是主题包
+
+**THEME1 是 368G 仪表“界面风格”菜单中的原厂显示模式**，也就是本库所说的“原版 THEME1”。它不是 `ZERO2` / `READY2`，也不是 SDK 生成或可下载的主题包。仪表原厂界面风格还包括 SPORT、WILD、COZY、EC 等。
+
+App 的主题引擎通过 `UItheme1::paint` 接管 **THEME1 的绘制槽位**。所以刷入 ZERO2 / READY2 或使用 Theme Hub 前，必须先把仪表界面风格选为 **THEME1**，并把显示单位设为**公制**。刷入后仪表显示的是 ZERO2 / READY2 主题画面，但底层仍然由 THEME1 槽位被接管；把界面切换回 SPORT / WILD / COZY / EC 等其它原厂风格，主题覆盖不会生效。
+
+![原厂 THEME1 参考画面](docs/images/THEME1-stock.png)
+
+*原厂 THEME1 参考画面（1280×720）。这是原厂界面，不是 ZERO2 / READY2 的预览，也不是刷入主题后的画面。*
+
 ## 下载清单
 
 | 组件 | 版本 | 文件 | 大小 |
@@ -40,7 +50,7 @@
 ## 最快上手：用 App 刷入 ZERO2 / READY2
 
 1. 在 Android 7.0+ 手机上安装 [`ZontesOta-v1.3.9.apk`](app/ZontesOta-v1.3.9.apk)。首次启动会显示刷机风险提示。
-2. 仪表界面风格选择 **THEME1**，显示单位设为**公制**；手机连接到仪表热点（也可在 App 内扫码连接/探测）。
+2. 仪表界面风格选择 **THEME1**（原厂模式，见上文配图），显示单位设为**公制**；手机连接到仪表热点（也可在 App 内扫码连接/探测）。
 3. 打开 App，在首页连接卡完成 `8081` 握手；有“兼容性诊断”提示时先确认通过或自行评估风险。
 4. 点 **`＋ 导入主题包（可多选）`**，选择 `ZERO2.tar` 与/或 `READY2.tar`。**建议保持原文件名**，App 才能识别为内置主题并给出正确卡片预览。
 5. 在主题卡中选中 ZERO 或 READY，点 **`刷入单主题包 →`**；确认后点 **`开始升级`**。单主题刷入会覆盖已有的 Theme Hub 热切换。
@@ -151,5 +161,6 @@ zontes-368g-app-theme-kit/
 └─ docs/
    ├─ GUIDE.md
    └─ images/
-      └─ app-icon.png
+      ├─ app-icon.png
+      └─ THEME1-stock.png
 ```
