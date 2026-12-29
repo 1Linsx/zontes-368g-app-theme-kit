@@ -1,0 +1,299 @@
+# ZONTES 368G · App + Theme Maker SDK 使用手册
+
+<p align="center">
+  <img src="images/app-icon.png" width="116" alt="ZONTES OTA Gauge-Z icon">
+</p>
+
+本文覆盖四类交付物的使用：
+
+- **App**：`ZontesOta-v1.3.9.apk`
+- **主题制作 SDK**：`zontes-theme-maker` v1.3.2（普通包 / portable 包）
+- **ZERO2 / READY2**：可直接导入 App 的动态主题包
+
+> 适用基线：**升仕 JC_368G · 固件 `JC_368G_V2.26.11.30` · 仪表风格 THEME1 · 1280×720 · 公制**。  
+> 本文库是私人发布库，不包含 release keystore、密码或源码工程。
+
+## 1. 安全边界
+
+升级前请阅读 App 冷启动的“刷机风险提示”，并确认：
+
+1. 车型、固件与仪表当前的 THEME1 风格匹配；
+2. 手机连接的是**仪表热点**而不是普通互联网 Wi‑Fi；
+3. 手机与仪表电量足够，升级期间不要断电、锁屏、切换网络或退出 App；
+4. 你理解单主题刷入会覆盖 Theme Hub，以及刷错车型/固件的风险。
+
+本库中的 App 与主题包针对 368G `V2.26.11.30` THEME1 制作；**不要把它们用于 26 款或其它车型**。  
+自动化校验只能证明包结构和二进制格式符合约定，不能替代真机验证。
+
+## 2. 版本与交付物
+
+| 组件 | 版本 | 下载路径 | 用途 |
+|---|---|---|---|
+| Android App | 1.3.9 / 121 | [`app/ZontesOta-v1.3.9.apk`](../app/ZontesOta-v1.3.9.apk) | 连接仪表、导入主题、刷入、恢复原版 |
+| SDK 普通包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2.zip`](../sdk/zontes-theme-maker-v1.3.2.zip) | 有项目 runtime 时使用 |
+| SDK portable 包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2-portable.zip`](../sdk/zontes-theme-maker-v1.3.2-portable.zip) | 没有项目仓库时使用；内含最少运行环境 |
+| ZERO2 | 动态主题 | [`themes/JC_368G_V2.26.11.30_ZERO2.tar`](../themes/JC_368G_V2.26.11.30_ZERO2.tar) | 直接导入 App 的动态主题 |
+| READY2 | 动态主题 | [`themes/JC_368G_V2.26.11.30_READY2.tar`](../themes/JC_368G_V2.26.11.30_READY2.tar) | 直接导入 App 的动态主题 |
+
+完整校验值见 [`SHA256SUMS.txt`](../SHA256SUMS.txt)。可以用以下命令核对：
+
+```powershell
+Get-FileHash .\app\ZontesOta-v1.3.9.apk -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+如果通过 `git clone` 获取，建议先安装 Git LFS，否则 `*.apk`、`*.zip`、`*.tar` 可能只得到指针文件：
+
+```powershell
+git lfs install
+git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
+```
+
+## 3. ZERO2 / READY2 效果
+
+以下图片由主题自带渲染脚本生成，是 1280×720 的静态预览，不是实机照片。
+
+| ZERO2 | READY2 |
+|---|---|
+| ![ZERO2](../themes/previews/ZERO2.png) | ![READY2](../themes/previews/READY2.png) |
+
+- **ZERO2**：赛道化暗底；琥珀色转速区/红色红区；七段切条风格的巨型车速；下方面板显示 ODO、FUEL、TEMP、RIDE MODE、胎压/电压/小计里程等信息。
+- **READY2**：KISKA/KTM 风格；深色底、KTM 橙色转速带、READY TO RACE；左侧 RIDE MODE 大卡，底部 RANGE/COOLANT/TRIP 与车辆信息。
+
+这两个包是**已经制作完成的动态主题包**，不需要用 SDK 重新构建。它们不是主题源码工程。
+
+## 4. App 使用步骤
+
+### 4.1 安装
+
+1. 把 [`ZontesOta-v1.3.9.apk`](../app/ZontesOta-v1.3.9.apk) 复制到 Android 7.0+ 手机。
+2. 允许浏览器/文件管理器“安装未知来源应用”。
+3. 安装并打开 **ZONTES OTA**。首次冷启动会显示刷机风险提示，点“我已了解，继续”后才能进入首页。
+4. 不要卸载旧版 App；同一签名的 v1.3.x 可覆盖升级，主题库会保留在 App 私有目录中。
+
+### 4.2 连接仪表
+
+1. 仪表停留在能显示二维码的页面，并设置为 **THEME1 / 公制**。
+2. 手机可选两种方式连接仪表热点：
+   - 点 App 底部 **`连接`**，扫码二维码，由 App 解析 SSID / 密码并请求连接；
+   - 或先在手机系统 Wi‑Fi 中手动连接仪表热点。
+3. 关闭移动数据或“WLAN 助理/智能切换”以免手机走蜂窝网络。
+4. 回到 App，在首页连接卡点 **`重新探测`**，完成 `192.168.3.1:8081` 握手。
+5. 关注 App 的兼容性提示。若诊断未通过/机型未登记，App 会要求额外确认；请先阅读提示，不要盲目强制发送。
+
+> Theme Hub 热切换使用独立的 `8082` 端口；需要仪表端已经安装通用 Hub。日常单主题刷入只需要 `8081`。
+
+### 4.3 导入 ZERO2 / READY2
+
+1. 把 `JC_368G_V2.26.11.30_ZERO2.tar` / `..._READY2.tar` 放到手机可访问的位置。
+2. 点首页 **`＋ 导入主题包（可多选）`**，选择这两个 tar。
+3. App 会识别并保存到私有主题库，重启/覆盖安装 App 后仍保留；卸载 App 或清除数据会删除。
+4. 主题卡会自动出现；ZERO2 / READY2 的名称和预览由 App 内置识别与海报提供。
+
+> 不要随意改 tar 文件名。App 按 tar 内容和文件名判断内置主题；改成任意名字时可能被归为自定义主题，卡片名称和预览也会不同。
+
+### 4.4 刷入一个主题（最简单）
+
+1. 在主题区点击选中 **ZERO** 或 **READY** 卡片。
+2. 点 **`刷入单主题包 →`**；出现深色确认框后，阅读内容并点“继续”。
+3. App 读取并校验 tar 后会再弹出“升级包已校验 / 现在开始发送到仪表吗？”；点 **`开始升级`**。
+4. 等待 `8081` 发送完成。App 返回完成且仪表断开后，仪表会执行 `updateFile.sh` 并重启/刷新界面。
+5. 发送期间保持屏幕点亮和 App 在前台。若进入 MCU 升级画面，不要断电。
+
+单主题刷入会替换仪表上的 `/usr/lib/eva/libeva_theme.so`，并覆盖已有的 Theme Hub 热切换状态。它适合先验证主题、或不需要多主题热切换的场景。
+
+### 4.5 自定义 Hub（可选，多主题热切换）
+
+1. 同时导入 ZERO2、READY2，以及你需要的其它单主题包。
+2. 在首页的自定义 Hub 区勾选 **1–3 个**主题，点 **`生成并刷入自定义 Hub`**。
+3. 阅读确认框后点“生成并选择”；App 会生成 Hub tar 并校验，然后仍需要点 **`开始升级`** 才真正刷入。
+4. 刷入成功后，重新连接/探测，App 会通过 `8082` 读取 Hub 已安装主题列表。
+5. 在卡片上发起热切换；仪表车速必须为 **0**，仪表返回 `OK` 后生效。
+
+限制：自定义 Hub 最多 3 个主题；单主题刷入会覆盖 Hub。具体协议与字段可在 App 日志中查看。
+
+### 4.6 恢复原版 THEME1
+
+在 App 的主题区点 **`原版 THEME1`**，按同样的“选择 → 开始升级”流程发送内置的恢复包。恢复包不是主题，不会被主题预检拦截。
+
+### 4.7 诊断入口（按诊断包显示）
+
+从 App v1.3.8 起，以下两个入口**默认不显示**：
+
+- `诊断下载：8083（App 内，保持前台）`
+- `检查已下载 Launcher（24款结构指纹）`
+
+只有主题库里导入了诊断/恢复类包（如 `DIAG26`、`RESTORE`、26 款的 `DIAG`/`OFF`）后才会出现；删除最后一个诊断包后自动隐藏。本发布库不包含诊断包，正常使用 ZERO2/READY2 不需要它们。
+
+`兼容性诊断（判断是否支持刷入）` 是另一项独立功能，始终可用。
+
+### 4.8 App 使用流程
+
+```mermaid
+flowchart TD
+    A["安装 App v1.3.9"] --> B["连接仪表热点：底部「连接」扫码或系统 Wi‑Fi"]
+    B --> C["首页连接卡「重新探测」完成 8081 握手"]
+    C --> D["＋ 导入主题包（可多选）"]
+    D --> E["导入 ZERO2 / READY2 tar"]
+    E --> F["选择主题卡：刷入单主题包"]
+    F --> G["确认后点「开始升级」"]
+    G --> H["等待发送完成，仪表重启"]
+    H --> I["查看主题效果"]
+    E --> J["可选：勾选 1–3 个主题，生成并刷入自定义 Hub"]
+    J --> K["后续在卡片上热切换（车速必须为 0）"]
+```
+
+## 5. Theme Maker SDK 使用
+
+### 5.1 两个包的区别
+
+| 包 | 是否包含运行环境 | 适用场景 |
+|---|---|---|
+| `zontes-theme-maker-v1.3.2.zip` | 否 | 工作区已有 `eva_theme/dist/*_EVA1/2.tar`、`toolchain/zig`、`toolchain/qt_headers` |
+| `zontes-theme-maker-v1.3.2-portable.zip` | 是 | 没有原项目仓库；释放后即可独立生成、编译、打包主题 |
+
+portable 包约 115 MB，里面是 **EVA1/EVA2 包装壳、Zig、Qt 头文件和当前 skill**，不是旧主题视觉素材。SDK 运行时仍需要外部 Python 3.10+；资产与 Pillow 预览需要 Pillow。
+
+### 5.2 给 Agent 使用
+
+SDK zip 就是一个 `zontes-theme-maker` skill 目录：
+
+- 普通包解压后包含 `SKILL.md`、`scripts/`、`starter_theme/`、`references/` 等。
+- 可把它放进 Agent 的 skills 目录（例如 `%USERPROFILE%\.dsh\skills\`），然后让 Agent 读取 `SKILL.md`。
+- 没有项目仓库时，让 Agent 用 portable 包，先执行 `scripts/bootstrap_workspace.py`。
+- 工具本身只提供通道：数据/hook/资产格式/编译/tar/校验；设计方向由使用者或设计输入提供。旧主题只在 `references/optional/` 作为可选工程参考。
+
+### 5.3 手动新建主题
+
+以下命令假设从本仓库根目录开始，且已解压 portable 包：
+
+```powershell
+Expand-Archive -LiteralPath .\sdk\zontes-theme-maker-v1.3.2-portable.zip `
+  -DestinationPath .\sdk-unpacked
+
+python .\sdk-unpacked\zontes-theme-maker\scripts\bootstrap_workspace.py `
+  --dest .\zontes-work
+
+Set-Location .\zontes-work
+
+python .\skills\zontes-theme-maker\scripts\new_theme.py `
+  --slug mytheme --display-name MYTHEME
+```
+
+`new_theme.py` 会生成可编译的中性 starter：占位画面、4 组字形、18 个状态图标、生成脚本、Pillow 预览脚本与自检。
+
+```powershell
+# 第一次生成资产与预览
+python .\mytheme_theme\make_mytheme_assets.py
+python .\mytheme_theme\mytheme_render.py
+```
+
+此时 `mytheme_theme\preview\` 会出现预览图，并生成 480×270 的 `theme_preview.webp`。它只是占位，不代表最终设计。
+
+### 5.4 替换成自己的设计
+
+需要改的主要是：
+
+- `src\<slug>_renderer.inc`：QPainter 绘制逻辑；
+- `make_<slug>_assets.py`：背景、HUD、字形图集、图标生成；
+- 如确需新增字段派生值，改 `src\<slug>_theme.cpp`，但保留 hook、数据读取、回退与 heartbeat；
+- 预览脚本/README。
+
+约束：
+
+- 数据只从 `fill_values()` 来；368G 没有档位、氮气、H 档等字段，不要造信号。
+- 运行时只读取 `assets/` 的 raw `.rgb/.rgba`；不依赖系统字体或 PNG。
+- 静态包带 `payload/static_mode`，动态包不带；tar 内库名固定为 `payload/lib/libeva_theme.so`。
+- 所有 raw 资产文件名都带 `<slug>_` 前缀，逻辑 group/icon 名可保持 `b_speed`、`tire` 等。SDK v1.3.2 的 starter 已自动处理，避免多个新主题在自定义 Hub 中同名冲突。
+- 设计完成后重新生成资产、预览、编译、打包。缺少步骤时改用完整 `make_theme_package.py` 流程。
+
+### 5.5 编译、打包、技术校验
+
+```powershell
+# 一条命令：AArch64 编译 → 静态/动态 tar → 校验
+python .\skills\zontes-theme-maker\scripts\make_theme_package.py `
+  --theme-dir .\mytheme_theme --slug mytheme --display-name MYTHEME
+
+# 主题自己的自检
+python .\mytheme_theme\selftest.py
+```
+
+产物：
+
+```text
+mytheme_theme\dist\JC_368G_V2.26.11.30_MYTHEME1.tar   # 静态验证包
+mytheme_theme\dist\JC_368G_V2.26.11.30_MYTHEME2.tar   # 动态正式包
+mytheme_theme\libmytheme_theme.so
+```
+
+把动态包 `...MYTHEME2.tar` 导入 App 即可。`...1.tar` 只用于静态排障/验证。
+
+从 v1.3.1 起，`preview/theme_preview.webp` 存在时会自动作为 `payload/theme_preview.webp` 嵌入两个 tar；App v1.3.4+ 对第三方主题优先读取这张海报，避免仅靠 raw `bg + hud` 时缩略图发黑。
+
+### 5.6 SDK 流程图
+
+```mermaid
+flowchart LR
+    A["portable SDK zip"] --> B["bootstrap_workspace.py"]
+    B --> C["new_theme.py"]
+    C --> D["替换美术 / 渲染器"]
+    D --> E["生成资产 + 480×270 海报"]
+    E --> F["make_theme_package.py"]
+    F --> G["静态/动态 tar + VALIDATION OK"]
+    G --> H["App 导入动态 tar"]
+    H --> I["刷入仪表或加入自定义 Hub"]
+```
+
+## 6. 常见问题
+
+### App 不能导入 tar？
+
+- 确认选择的是本库或 SDK 生成的主题 tar，不是 ZIP/APK。
+- App v1.3.5+ 会做 AArch64、唯一 `paint_hook`、EVA 包装成员、背景/HUD 尺寸等预检；失败时看日志中的“主题包校验失败”原因。
+- v1.3.7 起，`DIAG26/RESTORE/OFF` 等诊断/恢复包会被识别为诊断工具包并允许导入；请不要用它替代主题包刷主题。
+
+### 看不到“诊断下载 / 检查 Launcher”？
+
+这是正常的。App v1.3.8+ 只有导入诊断/恢复包后才显示这两个按钮。先导入诊断包（本库未包含）。
+
+### 主题卡预览发黑？
+
+- App v1.3.4+ 读取 tar 内 `payload/theme_preview.webp`（或 `.png`）。
+- ZERO/READY/EVA 等内置主题由 App 自带官方海报。
+- 旧第三方主题没有海报时仍回退到 `bg + HUD`，暗色主题可能仍偏暗；用 SDK v1.3.2 重新生成并重新打包，或由主题作者提供 480×270 海报。
+
+### 多个新主题加入 Custom Hub 报“主题资源文件名冲突”？
+
+使用 SDK v1.3.2 生成主题；新 starter 的所有 raw 资产文件名带 slug 前缀。旧主题不会自动改名，需要重建/重命名资产文件。
+
+### 新主题在 Hub 里无法热切换？
+
+- 必须先生成并刷入包含它的自定义 Hub；单主题刷入不提供多主题热切换。
+- 热切换要求仪表车速为 0。
+- 自定义 Hub 最多 3 个主题。
+
+### ZERO2 / READY2 的预览图和仪表不一样？
+
+预览图是主题渲染脚本的静态样例，车机实时数据、状态灯、模式等会随车辆变化。实际显示以仪表为准。
+
+### Git clone 后 APK/ZIP/TAR 很小，打不开？
+
+安装 Git LFS 后执行 `git lfs pull`，或直接从 GitHub 文件页下载对应文件。
+
+### App 右上角版本号？
+
+App v1.3.6+ 从已安装 APK 的 `versionName` 读取，因此本库 APK 应显示 **V1.3.9**。如果仍显示旧版本，说明安装的是旧 APK。
+
+## 7. 校验与源码边界
+
+本库仅包含：
+
+- App 可安装 APK；
+- SDK 普通包与 portable 包（各自内含文档、脚本、starter，portable 另含最少 runtime）；
+- ZERO2、READY2 动态 tar；
+- 说明文档与预览图。
+
+不包含：release 签名密钥、密码、完整 App/SDK 源码工程、历史失败包、诊断包或其它未列出的主题。
+
+ZERO2 / READY2 源码与其它主题的完整定义请以其原项目为准；本库按交付物发布，不承诺公开源码。  
+关于固件匹配、实机表现和风险，请以你的实际设备与刷机前提示为准。
