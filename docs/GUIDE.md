@@ -6,7 +6,7 @@
 
 本文覆盖四类交付物的使用：
 
-- **App**：`ZontesOta-v1.3.9.apk`
+- **App**：`ZontesOta-v1.4.0.apk`
 - **主题制作 SDK**：`zontes-theme-maker` v1.3.2（普通包 / portable 包）
 - **ZERO2 / READY2**：可直接导入 App 的动态主题包
 
@@ -33,7 +33,7 @@ App 通过 `UItheme1::paint` 只接管 **THEME1 的绘制**。因此刷入 ZERO2
 4. 你理解单主题刷入会覆盖 Theme Hub，以及刷错车型/固件的风险。
 
 本库中的 App 与主题包针对 368G `V2.26.11.30` THEME1 制作；**不要把它们用于 26 款或其它车型**。  
-自动化校验只能证明包结构和二进制格式符合约定，不能替代真机验证。
+自动化结构检查只能证明 tar 与二进制格式符合约定；它不能检查 `updateFile.sh` 的实际行为，不构成安全认证或签名验证，也不能替代真机验证。只应导入自己制作或可信来源的主题包。
 
 ## 免责声明
 
@@ -49,16 +49,16 @@ App 通过 `UItheme1::paint` 只接管 **THEME1 的绘制**。因此刷入 ZERO2
 
 | 组件 | 版本 | 下载路径 | 用途 |
 |---|---|---|---|
-| Android App | 1.3.9 / 121 | [`app/ZontesOta-v1.3.9.apk`](../app/ZontesOta-v1.3.9.apk) | 连接仪表、导入主题、刷入、恢复原版 |
+| Android App | 1.4.0 / 122 | [`app/ZontesOta-v1.4.0.apk`](../app/ZontesOta-v1.4.0.apk) | 连接仪表、导入主题、刷入、恢复原版 |
 | SDK 普通包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2.zip`](../sdk/zontes-theme-maker-v1.3.2.zip) | 有项目 runtime 时使用 |
 | SDK portable 包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2-portable.zip`](../sdk/zontes-theme-maker-v1.3.2-portable.zip) | 没有项目仓库时使用；内含最少运行环境 |
 | ZERO2 | 动态主题 | [`themes/JC_368G_V2.26.11.30_ZERO2.tar`](../themes/JC_368G_V2.26.11.30_ZERO2.tar) | 直接导入 App 的动态主题 |
 | READY2 | 动态主题 | [`themes/JC_368G_V2.26.11.30_READY2.tar`](../themes/JC_368G_V2.26.11.30_READY2.tar) | 直接导入 App 的动态主题 |
 
-完整校验值见 [`SHA256SUMS.txt`](../SHA256SUMS.txt)。可以用以下命令核对：
+完整校验值见 [`SHA256SUMS.txt`](../SHA256SUMS.txt)，打包好的下载文件也可从 [GitHub Releases](https://github.com/1Linsx/zontes-368g-app-theme-kit/releases) 获取。可以用以下命令核对：
 
 ```powershell
-Get-FileHash .\app\ZontesOta-v1.3.9.apk -Algorithm SHA256
+Get-FileHash .\app\ZontesOta-v1.4.0.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -86,10 +86,10 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 
 ### 4.1 安装
 
-1. 把 [`ZontesOta-v1.3.9.apk`](../app/ZontesOta-v1.3.9.apk) 复制到 Android 7.0+ 手机。
+1. 把 [`ZontesOta-v1.4.0.apk`](../app/ZontesOta-v1.4.0.apk) 复制到 Android 7.0+ 手机。
 2. 允许浏览器/文件管理器“安装未知来源应用”。
 3. 安装并打开 **ZONTES OTA**。首次冷启动会显示刷机风险提示，点“我已了解，继续”后才能进入首页。
-4. 不要卸载旧版 App；同一签名的 v1.3.x 可覆盖升级，主题库会保留在 App 私有目录中。
+4. 不要卸载旧版 App；同一签名的 v1.3.x / v1.4.x 可覆盖升级，主题库会保留在 App 私有目录中。
 
 ### 4.2 连接仪表
 
@@ -116,9 +116,11 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 
 1. 在主题区点击选中 **ZERO** 或 **READY** 卡片。
 2. 点 **`刷入单主题包 →`**；出现深色确认框后，阅读内容并点“继续”。
-3. App 读取并校验 tar 后会再弹出“升级包已校验 / 现在开始发送到仪表吗？”；点 **`开始升级`**。
+3. App 会读取 tar 并做单主题结构检查，显示实际大小、SHA-256 和将发送的 32 字节文件名；随后弹出“发送准备完成”。点 **`开始升级`**。
 4. 等待 `8081` 发送完成。App 返回完成且仪表断开后，仪表会执行 `updateFile.sh` 并重启/刷新界面。
 5. 发送期间保持屏幕点亮和 App 在前台。若进入 MCU 升级画面，不要断电。
+
+App v1.4.0 起，发送前会重新核对升级包大小和 SHA-256；握手必须为 71 字节，完成响应必须是 `00 01 04 4A 43`，等待完成确认的 Socket 超时为 60 秒。上传由进程级会话管理：旋转后新界面会重新附着进度，上传期间阻止返回，不能并行开启第二条 8081 上传。
 
 单主题刷入会替换仪表上的 `/usr/lib/eva/libeva_theme.so`，并覆盖已有的 Theme Hub 热切换状态。它适合先验证主题、或不需要多主题热切换的场景。
 
@@ -126,7 +128,7 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 
 1. 同时导入 ZERO2、READY2，以及你需要的其它单主题包。
 2. 在首页的自定义 Hub 区勾选 **1–3 个**主题，点 **`生成并刷入自定义 Hub`**。
-3. 阅读确认框后点“生成并选择”；App 会生成 Hub tar 并校验，然后仍需要点 **`开始升级`** 才真正刷入。
+3. 阅读确认框后点“生成并选择”；App 会生成 Hub tar 并做结构检查，然后仍需要点 **`开始升级`** 才真正刷入。
 4. 刷入成功后，重新连接/探测，App 会通过 `8082` 读取 Hub 已安装主题列表。
 5. 在卡片上发起热切换；仪表车速必须为 **0**，仪表返回 `OK` 后生效。
 
@@ -151,7 +153,7 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 
 ```mermaid
 flowchart TD
-    A["安装 App v1.3.9"] --> B["连接仪表热点：底部「连接」扫码或系统 Wi‑Fi"]
+    A["安装 App v1.4.0"] --> B["连接仪表热点：底部「连接」扫码或系统 Wi‑Fi"]
     B --> C["首页连接卡「重新探测」完成 8081 握手"]
     C --> D["＋ 导入主题包（可多选）"]
     D --> E["导入 ZERO2 / READY2 tar"]
@@ -269,7 +271,7 @@ flowchart LR
 ### App 不能导入 tar？
 
 - 确认选择的是本库或 SDK 生成的主题 tar，不是 ZIP/APK。
-- App v1.3.5+ 会做 AArch64、唯一 `paint_hook`、EVA 包装成员、背景/HUD 尺寸等预检；失败时看日志中的“主题包校验失败”原因。
+- App v1.3.5+ 会做 AArch64、唯一 `paint_hook`、EVA 包装成员、背景/HUD 尺寸等结构检查；v1.4.0 起 Hub 也必须包含 AArch64 Hub 渲染器、主题模块和唯一钩子，并拒绝链接/特殊条目、重复条目或路径穿越。失败时看日志中的“主题包结构检查失败”或“Hub 结构检查失败”原因。
 - v1.3.7 起，`DIAG26/RESTORE/OFF` 等诊断/恢复包会被识别为诊断工具包并允许导入；请不要用它替代主题包刷主题。
 
 ### 看不到“诊断下载 / 检查 Launcher”？
@@ -302,7 +304,7 @@ flowchart LR
 
 ### App 右上角版本号？
 
-App v1.3.6+ 从已安装 APK 的 `versionName` 读取，因此本库 APK 应显示 **V1.3.9**。如果仍显示旧版本，说明安装的是旧 APK。
+App v1.3.6+ 从已安装 APK 的 `versionName` 读取，因此本库 APK 应显示 **V1.4.0**。如果仍显示旧版本，说明安装的是旧 APK。
 
 ## 7. 校验与源码边界
 

@@ -9,7 +9,7 @@
 
 本库包含四个正式交付物：
 
-1. ZontesOta Android App **v1.3.9**
+1. ZontesOta Android App **v1.4.0**
 2. `zontes-theme-maker` 主题制作 SDK **v1.3.2**（普通包与 portable 包）
 3. `ZERO2` 动态主题包
 4. `READY2` 动态主题包
@@ -30,13 +30,13 @@ App 的主题引擎通过 `UItheme1::paint` 接管 **THEME1 的绘制槽位**。
 
 | 组件 | 版本 | 文件 | 大小 |
 |---|---|---|---:|
-| Android App | 1.3.9 / versionCode 121 | [`app/ZontesOta-v1.3.9.apk`](app/ZontesOta-v1.3.9.apk) | 5,294,528 字节 |
+| Android App | 1.4.0 / versionCode 122 | [`app/ZontesOta-v1.4.0.apk`](app/ZontesOta-v1.4.0.apk) | 5,642,489 字节 |
 | 主题制作 SDK（普通包） | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2.zip`](sdk/zontes-theme-maker-v1.3.2.zip) | 1,083,501 字节 |
 | 主题制作 SDK（portable 离线包） | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2-portable.zip`](sdk/zontes-theme-maker-v1.3.2-portable.zip) | 115,489,153 字节 |
 | ZERO 动态主题 | ZERO2 | [`themes/JC_368G_V2.26.11.30_ZERO2.tar`](themes/JC_368G_V2.26.11.30_ZERO2.tar) | 12,912,640 字节 |
 | READY 动态主题 | READY2 | [`themes/JC_368G_V2.26.11.30_READY2.tar`](themes/JC_368G_V2.26.11.30_READY2.tar) | 14,305,280 字节 |
 
-完整 SHA-256 见 [`SHA256SUMS.txt`](SHA256SUMS.txt)。仓库中的 APK、ZIP、TAR 使用 Git LFS 存储。
+完整 SHA-256 见 [`SHA256SUMS.txt`](SHA256SUMS.txt)。仓库中的 APK、ZIP、TAR 使用 Git LFS 存储。打包好的下载文件也发布在 [GitHub Releases](https://github.com/1Linsx/zontes-368g-app-theme-kit/releases)。
 
 ## 效果预览
 
@@ -49,7 +49,7 @@ App 的主题引擎通过 `UItheme1::paint` 接管 **THEME1 的绘制槽位**。
 
 ## 最快上手：用 App 刷入 ZERO2 / READY2
 
-1. 在 Android 7.0+ 手机上安装 [`ZontesOta-v1.3.9.apk`](app/ZontesOta-v1.3.9.apk)。首次启动会显示刷机风险提示。
+1. 在 Android 7.0+ 手机上安装 [`ZontesOta-v1.4.0.apk`](app/ZontesOta-v1.4.0.apk)。首次启动会显示刷机风险提示。
 2. 仪表界面风格选择 **THEME1**（原厂模式，见上文配图），显示单位设为**公制**；手机连接到仪表热点（也可在 App 内扫码连接/探测）。
 3. 打开 App，在首页连接卡完成 `8081` 握手；有“兼容性诊断”提示时先确认通过或自行评估风险。
 4. 点 **`＋ 导入主题包（可多选）`**，选择 `ZERO2.tar` 与/或 `READY2.tar`。**建议保持原文件名**，App 才能识别为内置主题并给出正确卡片预览。
@@ -63,7 +63,7 @@ App 的主题引擎通过 `UItheme1::paint` 接管 **THEME1 的绘制槽位**。
 
 ```mermaid
 flowchart LR
-    A["安装 App v1.3.9"] --> B["连接仪表热点 / 扫码"]
+    A["安装 App v1.4.0"] --> B["连接仪表热点 / 扫码"]
     B --> C["探测仪表 8081"]
     C --> D["导入 ZERO2 / READY2 tar"]
     D --> E["选中主题卡"]
@@ -118,7 +118,8 @@ flowchart TD
 
 ## 版本要点
 
-- **App v1.3.9**：统一深色弹窗风格；版本角标动态读取已安装 APK；内置主题卡显示官方预览，支持第三方主题随包海报；导入和单主题发送前做 AArch64/hook/结构预检；诊断/恢复包可正常导入，诊断下载与 Launcher 检查按钮只在导入诊断包后显示。
+- **App v1.4.0**：上传会话提升为进程级，旋转/返回不再能启动第二条并行上传；发送前重新核对大小与 SHA-256，握手/完成响应严格校验，完成确认等待修复为 60 秒；统一生成不超过 32 字节的发送文件名；Android 12/13 权限修正；Hub 导入增加专用结构检查；二维码密码不再写日志；Hub 扫描、命令互斥、诊断下载上限和网络回调生命周期均已加固。结构检查仍不能验证或担保 `updateFile.sh` 的实际行为。
+- **App v1.3.9**：统一深色弹窗风格；版本角标动态读取已安装 APK；内置主题卡显示官方预览，支持第三方主题随包海报；诊断/恢复包可正常导入，诊断下载与 Launcher 检查按钮只在导入诊断包后显示。
 - **SDK v1.3.2**：中性 starter 不绑定任何设计方法/旧主题视觉；raw 资产文件名按 slug 前缀化，多个新主题可安全合并进 App 自定义 Hub；支持在 tar 内嵌 480×270 卡片海报。
 - **ZERO2 / READY2**：可直接导入 App 的动态主题包，适用于 `JC_368G_V2.26.11.30 / THEME1 / 1280×720`。不要破坏原文件名，否则 App 可能把它当作自定义主题。
 
@@ -130,7 +131,7 @@ flowchart TD
 
 ```powershell
 # 校验某个下载文件
-Get-FileHash .\app\ZontesOta-v1.3.9.apk -Algorithm SHA256
+Get-FileHash .\app\ZontesOta-v1.4.0.apk -Algorithm SHA256
 ```
 
 ## 范围与风险
@@ -139,6 +140,7 @@ Get-FileHash .\app\ZontesOta-v1.3.9.apk -Algorithm SHA256
 - **刷机有风险**：App 的风险提示不能免除供电、连接、误刷或数据损失责任。首次使用前请阅读 App 风险提示，确认车型/固件/主题设置，保持供电稳定。
 - 单主题刷入会替换 `/usr/lib/eva/libeva_theme.so` 并覆盖 Theme Hub；原版 THEME1 可随时通过 App 恢复。
 - 本库未包含 release 签名密钥、密码或 App/SDK 的源码工程；只发布可安装/可运行产物与说明。
+- App 的结构检查只验证 tar 和 AArch64/hook 等结构约束，不检查 `updateFile.sh` 的实际行为，不构成签名验证或安全认证。只应导入自己制作或可信来源的主题包。
 - `ZERO2`、`READY2` 的预览图是主题自带渲染脚本的预览；App 和主题包的最终显示效果仍建议在设备上确认。
 
 ## 免责声明
@@ -158,7 +160,7 @@ zontes-368g-app-theme-kit/
 ├─ README.md
 ├─ SHA256SUMS.txt
 ├─ app/
-│  └─ ZontesOta-v1.3.9.apk
+│  └─ ZontesOta-v1.4.0.apk
 ├─ sdk/
 │  ├─ zontes-theme-maker-v1.3.2.zip
 │  └─ zontes-theme-maker-v1.3.2-portable.zip
