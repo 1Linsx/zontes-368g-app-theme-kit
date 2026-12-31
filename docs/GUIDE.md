@@ -6,7 +6,7 @@
 
 本文覆盖四类交付物的使用：
 
-- **App**：`ZontesOta-v1.4.0.apk`
+- **App**：`ZontesOta-v1.4.1.apk`
 - **主题制作 SDK**：`zontes-theme-maker` v1.3.2（普通包 / portable 包）
 - **ZERO2 / READY2**：可直接导入 App 的动态主题包
 
@@ -49,7 +49,7 @@ App 通过 `UItheme1::paint` 只接管 **THEME1 的绘制**。因此刷入 ZERO2
 
 | 组件 | 版本 | 下载路径 | 用途 |
 |---|---|---|---|
-| Android App | 1.4.0 / 122 | [`app/ZontesOta-v1.4.0.apk`](../app/ZontesOta-v1.4.0.apk) | 连接仪表、导入主题、刷入、恢复原版 |
+| Android App | 1.4.1 / 123 | [`app/ZontesOta-v1.4.1.apk`](../app/ZontesOta-v1.4.1.apk) | 连接仪表、导入主题、刷入、恢复原版 |
 | SDK 普通包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2.zip`](../sdk/zontes-theme-maker-v1.3.2.zip) | 有项目 runtime 时使用 |
 | SDK portable 包 | 1.3.2 | [`sdk/zontes-theme-maker-v1.3.2-portable.zip`](../sdk/zontes-theme-maker-v1.3.2-portable.zip) | 没有项目仓库时使用；内含最少运行环境 |
 | ZERO2 | 动态主题 | [`themes/JC_368G_V2.26.11.30_ZERO2.tar`](../themes/JC_368G_V2.26.11.30_ZERO2.tar) | 直接导入 App 的动态主题 |
@@ -58,7 +58,7 @@ App 通过 `UItheme1::paint` 只接管 **THEME1 的绘制**。因此刷入 ZERO2
 完整校验值见 [`SHA256SUMS.txt`](../SHA256SUMS.txt)，打包好的下载文件也可从 [GitHub Releases](https://github.com/1Linsx/zontes-368g-app-theme-kit/releases) 获取。可以用以下命令核对：
 
 ```powershell
-Get-FileHash .\app\ZontesOta-v1.4.0.apk -Algorithm SHA256
+Get-FileHash .\app\ZontesOta-v1.4.1.apk -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
@@ -86,7 +86,7 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 
 ### 4.1 安装
 
-1. 把 [`ZontesOta-v1.4.0.apk`](../app/ZontesOta-v1.4.0.apk) 复制到 Android 7.0+ 手机。
+1. 把 [`ZontesOta-v1.4.1.apk`](../app/ZontesOta-v1.4.1.apk) 复制到 Android 7.0+ 手机。
 2. 允许浏览器/文件管理器“安装未知来源应用”。
 3. 安装并打开 **ZONTES OTA**。首次冷启动会显示刷机风险提示，点“我已了解，继续”后才能进入首页。
 4. 不要卸载旧版 App；同一签名的 v1.3.x / v1.4.x 可覆盖升级，主题库会保留在 App 私有目录中。
@@ -120,7 +120,7 @@ git clone https://github.com/1Linsx/zontes-368g-app-theme-kit.git
 4. 等待 `8081` 发送完成。App 返回完成且仪表断开后，仪表会执行 `updateFile.sh` 并重启/刷新界面。
 5. 发送期间保持屏幕点亮和 App 在前台。若进入 MCU 升级画面，不要断电。
 
-App v1.4.0 起，发送前会重新核对升级包大小和 SHA-256；握手必须为 71 字节，完成响应必须是 `00 01 04 4A 43`，等待完成确认的 Socket 超时为 60 秒。上传由进程级会话管理：旋转后新界面会重新附着进度，上传期间阻止返回，不能并行开启第二条 8081 上传。
+当前 App v1.4.1 中，发送前会重新核对升级包大小和 SHA-256；握手必须为 71 字节，完成响应必须是 `00 01 04 4A 43`，等待完成确认的 Socket 超时为 60 秒。上行首握手等待 12 秒；若返回 0 字节或不足 71 字节，会关闭该连接、等待 2 秒后自动重连重试一次，日志会显示每次实际等待的毫秒数。上传由进程级会话管理：旋转后新界面会重新附着进度，上传期间阻止返回，不能并行开启第二条 8081 上传。
 
 单主题刷入会替换仪表上的 `/usr/lib/eva/libeva_theme.so`，并覆盖已有的 Theme Hub 热切换状态。它适合先验证主题、或不需要多主题热切换的场景。
 
@@ -153,7 +153,7 @@ App v1.4.0 起，发送前会重新核对升级包大小和 SHA-256；握手必�
 
 ```mermaid
 flowchart TD
-    A["安装 App v1.4.0"] --> B["连接仪表热点：底部「连接」扫码或系统 Wi‑Fi"]
+    A["安装 App v1.4.1"] --> B["连接仪表热点：底部「连接」扫码或系统 Wi‑Fi"]
     B --> C["首页连接卡「重新探测」完成 8081 握手"]
     C --> D["＋ 导入主题包（可多选）"]
     D --> E["导入 ZERO2 / READY2 tar"]
@@ -274,6 +274,13 @@ flowchart LR
 - App v1.3.5+ 会做 AArch64、唯一 `paint_hook`、EVA 包装成员、背景/HUD 尺寸等结构检查；v1.4.0 起 Hub 也必须包含 AArch64 Hub 渲染器、主题模块和唯一钩子，并拒绝链接/特殊条目、重复条目或路径穿越。失败时看日志中的“主题包结构检查失败”或“Hub 结构检查失败”原因。
 - v1.3.7 起，`DIAG26/RESTORE/OFF` 等诊断/恢复包会被识别为诊断工具包并允许导入；请不要用它替代主题包刷主题。
 
+### 开始升级提示“握手数据不完整（实际 0 字节）”？
+
+- 该失败发生在发送文件头和任何升级数据之前，仪表里的固件、Launcher 和已有主题不会被写入；可以先重试。
+- 先看日志里的“握手返回 0 字节（等待 … ms）”。如果等待接近 12000 ms，就是仪表在该连接上没有及时返回 71 字节；如果只有几百毫秒，是对端立即关闭了连接。
+- App v1.4.0 把上行首握手等待从旧版的有效约 8 秒缩到 6 秒，可能导致 8081 探测成功、但紧接着升级握手返回 0 字节。v1.4.1 已恢复为 12 秒并自动重连重试一次。
+- 若 v1.4.1 两次都失败，请保存日志和扫码/探测结果，不要连续快速点击“开始升级”；先重新探测或在手机系统 Wi‑Fi 中重连热点后再试。
+
 ### 看不到“诊断下载 / 检查 Launcher”？
 
 这是正常的。App v1.3.8+ 只有导入诊断/恢复包后才显示这两个按钮。先导入诊断包（本库未包含）。
@@ -304,7 +311,7 @@ flowchart LR
 
 ### App 右上角版本号？
 
-App v1.3.6+ 从已安装 APK 的 `versionName` 读取，因此本库 APK 应显示 **V1.4.0**。如果仍显示旧版本，说明安装的是旧 APK。
+App v1.3.6+ 从已安装 APK 的 `versionName` 读取，因此本库 APK 应显示 **V1.4.1**。如果仍显示旧版本，说明安装的是旧 APK。
 
 ## 7. 校验与源码边界
 
